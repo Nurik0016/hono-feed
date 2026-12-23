@@ -1,4 +1,4 @@
-import type { FeedFormat, FeedInput, FeedLink, PodcastSocialInteract } from './types'
+import type { FeedFormat, FeedInput, FeedLink, PodcastImage, PodcastSocialInteract } from './types'
 import { assertValidDate } from './utils/date'
 import { RESERVED_LINK_RELS } from './utils/links'
 import { toList } from './utils/list'
@@ -46,6 +46,7 @@ export function validateInput(input: FeedInput, format: FeedFormat): void {
       assertNonNegativeInteger(trailer.season, `feed.podcast.trailer[${j}].season`)
     })
     assertValidSocialInteract(options.podcast.socialInteract, 'feed.podcast.socialInteract')
+    assertValidPodcastImages(options.podcast.podcastImage, 'feed.podcast.podcastImage')
   }
 
   if (format === 'atom') {
@@ -95,7 +96,8 @@ export function validateInput(input: FeedInput, format: FeedFormat): void {
       }
       assertNonNegativeInteger(content.width, `item[${i}].media.contents[${j}].width`)
       assertNonNegativeInteger(content.height, `item[${i}].media.contents[${j}].height`)
-      assertNonNegativeInteger(content.duration, `item[${i}].media.contents[${j}].duration`)
+      // Media RSS only defines it as a number of seconds, so fractions are fine.
+      assertNonNegativeFinite(content.duration, `item[${i}].media.contents[${j}].duration`)
       assertNonNegativeInteger(content.fileSize, `item[${i}].media.contents[${j}].fileSize`)
     })
     toList(item.enclosure).forEach((enclosure, j) => {
@@ -121,6 +123,7 @@ export function validateInput(input: FeedInput, format: FeedFormat): void {
         `item[${i}].podcast.podcastEpisode.number`,
       )
       assertValidSocialInteract(item.podcast.socialInteract, `item[${i}].podcast.socialInteract`)
+      assertValidPodcastImages(item.podcast.podcastImage, `item[${i}].podcast.podcastImage`)
     }
     if (item.source && (!item.source.title || !item.source.url)) {
       throw new TypeError(`hono-feed: item[${i}] "source" requires both "title" and "url"`)
@@ -173,6 +176,16 @@ function assertValidLinks(links: FeedLink[] | undefined, label: string): void {
       )
     }
     assertNonNegativeInteger(link.length, `${label}[${j}].length`)
+  })
+}
+
+function assertValidPodcastImages(
+  images: PodcastImage | PodcastImage[] | undefined,
+  label: string,
+): void {
+  toList(images).forEach((image, j) => {
+    assertNonNegativeInteger(image.width, `${label}[${j}].width`)
+    assertNonNegativeInteger(image.height, `${label}[${j}].height`)
   })
 }
 

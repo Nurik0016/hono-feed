@@ -460,19 +460,6 @@ describe('validateInput', () => {
         }),
       },
       {
-        name: 'media.contents[].duration',
-        pattern: /item\[0\]\.media\.contents\[0\]\.duration/,
-        build: (v) => ({
-          ...valid,
-          items: [
-            {
-              ...valid.items[0],
-              media: { contents: [{ url: 'https://a.test/v.mp4', duration: v }] },
-            },
-          ],
-        }),
-      },
-      {
         name: 'media.contents[].fileSize',
         pattern: /item\[0\]\.media\.contents\[0\]\.fileSize/,
         build: (v) => ({
@@ -549,6 +536,54 @@ describe('validateInput', () => {
           ],
         }),
       },
+      {
+        name: 'feed.podcast.podcastImage[].width',
+        pattern: /feed\.podcast\.podcastImage\[0\]\.width/,
+        build: (v) => ({
+          ...valid,
+          options: {
+            ...valid.options,
+            podcast: { podcastImage: { href: 'https://a.test/i.jpg', width: v } },
+          },
+        }),
+      },
+      {
+        name: 'feed.podcast.podcastImage[].height',
+        pattern: /feed\.podcast\.podcastImage\[0\]\.height/,
+        build: (v) => ({
+          ...valid,
+          options: {
+            ...valid.options,
+            podcast: { podcastImage: { href: 'https://a.test/i.jpg', height: v } },
+          },
+        }),
+      },
+      {
+        name: 'item[].podcast.podcastImage[].width',
+        pattern: /item\[0\]\.podcast\.podcastImage\[0\]\.width/,
+        build: (v) => ({
+          ...valid,
+          items: [
+            {
+              ...valid.items[0],
+              podcast: { podcastImage: [{ href: 'https://a.test/i.jpg', width: v }] },
+            },
+          ],
+        }),
+      },
+      {
+        name: 'item[].podcast.podcastImage[].height',
+        pattern: /item\[0\]\.podcast\.podcastImage\[0\]\.height/,
+        build: (v) => ({
+          ...valid,
+          items: [
+            {
+              ...valid.items[0],
+              podcast: { podcastImage: [{ href: 'https://a.test/i.jpg', height: v }] },
+            },
+          ],
+        }),
+      },
     ]
 
     for (const { name, pattern, build } of integerCases) {
@@ -572,6 +607,19 @@ describe('validateInput', () => {
       pattern: RegExp
       build: (value: number) => FeedInput
     }> = [
+      {
+        name: 'media.contents[].duration',
+        pattern: /item\[0\]\.media\.contents\[0\]\.duration/,
+        build: (v) => ({
+          ...valid,
+          items: [
+            {
+              ...valid.items[0],
+              media: { contents: [{ url: 'https://a.test/v.mp4', duration: v }] },
+            },
+          ],
+        }),
+      },
       {
         name: 'enclosure.duration',
         pattern: /item\[0\]\.enclosure\[0\]\.duration/,
