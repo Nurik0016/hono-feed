@@ -47,6 +47,50 @@ describe('validateInput', () => {
     expect(() => validateInput(bad, 'rss')).toThrow(/feed\.published.*valid Date/)
   })
 
+  it('rejects an invalid podcast trailer pubDate', () => {
+    const bad: FeedInput = {
+      options: {
+        title: 't',
+        link: 'https://example.com/',
+        podcast: {
+          trailer: [
+            {
+              title: 'Trailer',
+              url: 'https://example.com/trailer.mp3',
+              pubDate: new Date('nope'),
+            },
+          ],
+        },
+      },
+      items: [],
+    }
+
+    expect(() => validateInput(bad, 'rss')).toThrow(
+      /feed\.podcast\.trailer\[0\]\.pubDate.*valid Date/,
+    )
+  })
+
+  it('accepts a valid podcast trailer pubDate', () => {
+    const good: FeedInput = {
+      options: {
+        title: 't',
+        link: 'https://example.com/',
+        podcast: {
+          trailer: [
+            {
+              title: 'Trailer',
+              url: 'https://example.com/trailer.mp3',
+              pubDate: new Date('2026-06-29T00:00:00Z'),
+            },
+          ],
+        },
+      },
+      items: [],
+    }
+
+    expect(() => validateInput(good, 'rss')).not.toThrow()
+  })
+
   it('requires link or feedUrl for RSS (channel <link> is mandatory)', () => {
     expect(() => validateInput({ options: { title: 't' }, items: [] }, 'rss')).toThrow(
       /RSS feed requires "link"/,
